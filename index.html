@@ -1,0 +1,851 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Legacy Tracker</title>
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTGVnYWN5IFRyYWNrZXIiLCJzaG9ydF9uYW1lIjoiTGVnYWN5Iiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmZmZmYiLCJ0aGVtZV9jb2xvciI6IiM0ZjQ2ZTUifQ==">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--primary:#4f46e5;--secondary:#ec4899;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--muted:#6b7280;--bg:#f8fafc}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:16px;color:#1f2937}
+    .container{max-width:900px;margin:0 auto}
+    .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.1);margin-bottom:16px}
+    .card.dark{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff}
+    h1{font-size:28px;font-weight:700;margin-bottom:8px;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .subtitle{font-size:14px;color:var(--muted);margin-bottom:20px}
+    .quote{font-style:italic;color:rgba(255,255,255,.9);font-size:13px;text-align:center;margin:12px 0;padding:12px;background:rgba(255,255,255,.1);border-radius:8px;border-left:3px solid rgba(255,255,255,.3)}
+    input,textarea,select{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:15px;transition:all .3s;margin-top:8px}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+    .btn{background:var(--primary);color:#fff;padding:12px 24px;border-radius:10px;border:none;font-size:15px;font-weight:600;cursor:pointer;transition:all .3s;display:inline-block;text-align:center}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,70,229,.3)}
+    .btn:active{transform:translateY(0)}
+    .btn.success{background:var(--success)}
+    .btn.warning{background:var(--warning)}
+    .btn.danger{background:var(--danger)}
+    .btn-group{display:flex;gap:12px;flex-wrap:wrap}
+    .btn-group .btn{flex:1;min-width:120px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+    .stat-card{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:16px;border-radius:12px;text-align:center}
+    .stat-value{font-size:24px;font-weight:700;margin-top:4px}
+    .stat-label{font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.5px}
+    .tx-item{background:#f9fafb;padding:14px;border-radius:10px;margin-bottom:10px;border-left:4px solid var(--primary)}
+    .tx-item.fine{border-left-color:var(--danger)}
+    .tx-item.loan{border-left-color:var(--warning)}
+    .tx-item.withdrawal{border-left-color:var(--secondary)}
+    .tx-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .tx-type{font-weight:600;font-size:14px;text-transform:uppercase;color:var(--primary)}
+    .tx-amount{font-weight:700;font-size:16px;color:#059669}
+    .tx-detail{font-size:13px;color:var(--muted)}
+    .loan-card{background:#fff3cd;border:2px solid var(--warning);padding:16px;border-radius:12px;margin-bottom:12px}
+    .loan-header{display:flex;justify-content:space-between;margin-bottom:12px}
+    .loan-title{font-weight:700;font-size:15px}
+    .loan-status{font-size:13px;color:var(--muted)}
+    .progress-bar{background:#e5e7eb;height:8px;border-radius:4px;overflow:hidden;margin:10px 0}
+    .progress-fill{background:var(--success);height:100%;transition:width .3s}
+    .alert{background:#fef3c7;border-left:4px solid var(--warning);padding:12px;border-radius:8px;margin-bottom:16px;font-size:14px}
+    .input-group{margin-bottom:16px}
+    .input-label{font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block}
+    .canvas-container{height:220px;margin-top:16px}
+    canvas{max-height:100%}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:640px){.grid-2{grid-template-columns:1fr}}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-icon{font-size:48px;margin-bottom:12px;opacity:.3}
+    footer{text-align:center;color:rgba(255,255,255,.8);font-size:12px;margin-top:20px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card dark">
+      <h1 style="color:#fff;-webkit-text-fill-color:#fff"> Legacy Tracker</h1>
+      <div class="subtitle" style="color:rgba(255,255,255,.8)">Timothy & Daniel's Savings Journey</div>
+      <div class="quote">"Things should be made as simple as possible, but not simpler." — Albert Einstein</div>
+    </div>
+
+    <div id="app"></div>
+
+    <footer>Legacy Tracker v1.0 • Add to Home Screen for best experience</footer>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-messaging-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-analytics-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// ============ FIREBASE CONFIG ============
+const firebaseConfig = {
+  apiKey: "AIzaSyBNYQGnxGCmVduO5M47I2P0a1Cpaz48_eQ",
+  authDomain: "legacy-aacd1.firebaseapp.com",
+  projectId: "legacy-aacd1",
+  storageBucket: "legacy-aacd1.firebasestorage.app",
+  messagingSenderId: "629721124881",
+  appId: "1:629721124881:web:3ee2e9cb24a4e9c2af61b0"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const messaging = firebase.messaging();
+const analytics = firebase.analytics();
+
+// Sign in anonymously as fallback if email not enabled
+auth.signInAnonymously()
+  .then(() => {
+    console.log("Signed in anonymously (fallback)");
+  })
+  .catch((error) => {
+    console.error("Anonymous auth failed:", error);
+    alert("Authentication failed. Please check console for details.");
+  });
+
+// ============ CONSTANTS ============
+const GROUP_ID = "legacyTracker";
+const DAILY_MIN = 100;
+const DAILY_FINE = 10;
+const MAX_LOAN_PERCENT = 0.30; // 30%
+const DAILY_INTEREST_RATE = 0.10; // 10% per day
+const VALID_PHONE = "0117589703";
+
+// ============ STATE ============
+let app = {
+  user: null,
+  authenticated: false,
+  email: "",
+  password: "",
+  mpesaText: "",
+  loanAmount: "",
+  loanNote: "",
+  withdrawAmount: "",
+  withdrawNote: "",
+  projectionDays: 30
+};
+
+let groupData = null;
+let transactions = [];
+let loans = [];
+let withdrawals = [];
+let chart = null;
+let projectionChart = null;
+
+// ============ HELPERS ============
+function parseMpesa(text) {
+  if (!text) return null;
+  text = text.toLowerCase().replace(/,/g, '').trim();
+
+  // Check for valid phone number
+  if (!text.includes(VALID_PHONE)) {
+    console.error("M-Pesa message does not contain the valid phone number:", VALID_PHONE);
+    return null;
+  }
+
+  // Match currency followed by number: Ksh150.00 or Ksh 150.00
+  let match = text.match(/(?:ksh|kes|ksh)\s*(\d+(?:\.\d{1,2})?)/i);
+  if (match) {
+    return Math.round(parseFloat(match[1]));
+  }
+
+  // Match number followed by currency: 150.00 Ksh or 150 Ksh
+  match = text.match(/(\d+(?:\.\d{1,2})?)\s*(?:ksh|kes|ksh)/i);
+  if (match) {
+    return Math.round(parseFloat(match[1]));
+  }
+
+  // Fallback: first number with optional decimal
+  match = text.match(/(\d+\.\d{1,2})/) || text.match(/(\d+(?:\.\d{1,2})?)/);
+  if (match) {
+    return Math.round(parseFloat(match[1]));
+  }
+
+  console.error("Failed to parse M-Pesa message:", text);
+  return null;
+}
+
+function daysBetween(date1, date2) {
+  const MS_PER_DAY = 86400000;
+  const d1 = new Date(date1.getFullYear(), date1.getMonth(), date1.getDate());
+  const d2 = new Date(date2.getFullYear(), date2.getMonth(), date2.getDate());
+  return Math.floor((d2 - d1) / MS_PER_DAY);
+}
+
+function formatDate(timestamp) {
+  if (!timestamp) return "Never";
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function calculateMaxLoan(total) {
+  return Math.floor(total * MAX_LOAN_PERCENT);
+}
+
+function calculateDailyInterest(amount) {
+  return Math.round(amount * DAILY_INTEREST_RATE);
+}
+
+/* FIX: calculateProjection now accepts userLoans as a parameter to avoid reference error
+   that occurred when userLoans was referenced inside this function but not defined.
+*/
+function calculateProjection(userData, days, userLoans) {
+  const projectedSavings = (userData.total || 0) + (days * DAILY_MIN);
+  const projectedFines = days * DAILY_FINE;  // Worst-case missed deposits
+  const projectedInterest = (userLoans || []).reduce((sum, l) => sum + (days * (l.dailyInterest || 0)), 0);
+  return {
+    net: projectedSavings - projectedFines - projectedInterest,
+    savings: projectedSavings,
+    fines: projectedFines,
+    interest: projectedInterest
+  };
+}
+
+// ============ SETUP ============
+async function initApp() {
+  const gRef = db.collection('groups').doc(GROUP_ID);
+  const snap = await gRef.get();
+  
+  if (!snap.exists) {
+    try {
+      await gRef.set({
+        name: "Legacy Tracker",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        users: {
+          timothy: { total: 0, lastDeposit: null, fines: 0, fcmToken: null },
+          daniel: { total: 0, lastDeposit: null, fines: 0, fcmToken: null }
+        }
+      });
+      console.log("Group document created");
+    } catch (error) {
+      console.error("Error creating group:", error);
+    }
+  }
+  analytics.logEvent('app_init');
+}
+auth.onAuthStateChanged(user => {
+  if (user) {
+    app.user = user.uid;  // Use UID for user identification
+    initApp();
+    setupNotifications();
+  } else {
+    app.user = null;
+    app.authenticated = false;
+  }
+  render();
+});
+
+// Setup FCM notifications
+function setupNotifications() {
+  messaging.requestPermission().then(() => {
+    return messaging.getToken();
+  }).then(token => {
+    db.collection('groups').doc(GROUP_ID).update({
+      [`users.${app.user}.fcmToken`]: token
+    });
+  }).catch(err => console.error("Notification permission denied:", err));
+}
+
+// ============ REALTIME LISTENERS ============
+db.collection('groups').doc(GROUP_ID).onSnapshot(snap => {
+  if (snap.exists) groupData = snap.data();
+  render();
+}, error => console.error("Group listener error:", error));
+
+db.collection('groups').doc(GROUP_ID).collection('transactions')
+  .orderBy('createdAt', 'desc').limit(20).onSnapshot(snap => {
+    transactions = [];
+    snap.forEach(doc => transactions.push({ id: doc.id, ...doc.data() }));
+    render();
+  }, error => console.error("Transactions listener error:", error));
+
+db.collection('groups').doc(GROUP_ID).collection('loans')
+  .orderBy('createdAt', 'desc').onSnapshot(snap => {
+    loans = [];
+    snap.forEach(doc => loans.push({ id: doc.id, ...doc.data() }));
+    applyInterestToLoans();
+    render();
+  }, error => console.error("Loans listener error:", error));
+
+db.collection('groups').doc(GROUP_ID).collection('withdrawals')
+  .orderBy('createdAt', 'desc').onSnapshot(snap => {
+    withdrawals = [];
+    snap.forEach(doc => withdrawals.push({ id: doc.id, ...doc.data() }));
+    render();
+  }, error => console.error("Withdrawals listener error:", error));
+
+// ============ AUTH ============
+function login() {
+  if (!app.email || !app.password) return alert("Enter email and password");
+  auth.signInWithEmailAndPassword(app.email, app.password)
+    .then(userCredential => {
+      app.user = userCredential.user.uid;
+      app.authenticated = true;
+      analytics.logEvent('user_login', { user_id: app.user });
+      render();
+    })
+    .catch(error => {
+      console.error("Login error:", error.code, error.message);
+      alert("Login failed: " + error.message + ". If the provider is disabled, enable it in Firebase console.");
+    });
+}
+
+function logout() {
+  auth.signOut().then(() => {
+    app.authenticated = false;
+    app.user = null;
+    app.email = "";
+    app.password = "";
+    render();
+  }).catch(error => alert("Logout failed: " + error.message));
+}
+
+// ============ ACTIONS ============
+async function deposit() {
+  try {
+    const amount = parseMpesa(app.mpesaText);
+    if (!amount) return alert("Can't detect amount or invalid phone number. Paste full M-Pesa message sent to 0117589703.");
+    if (amount < DAILY_MIN) return alert(`Minimum deposit is ${DAILY_MIN} Ksh`);
+
+    console.log("Parsed deposit amount:", amount);
+
+    // Add transaction
+    await db.collection('groups').doc(GROUP_ID).collection('transactions').add({
+      user: app.user,
+      amount: amount,
+      type: "deposit",
+      raw: app.mpesaText,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // Calculate fines
+    const gRef = db.collection('groups').doc(GROUP_ID);
+    const gSnap = await gRef.get();
+    const userData = gSnap.data().users[app.user] || { total: 0, lastDeposit: null, fines: 0 };
+    
+    let fine = 0;
+    if (userData.lastDeposit) {
+      const lastDate = userData.lastDeposit.toDate();
+      const today = new Date();
+      const missed = daysBetween(lastDate, today) - 1;
+      if (missed > 0) {
+        fine = missed * DAILY_FINE;
+        await db.collection('groups').doc(GROUP_ID).collection('transactions').add({
+          user: app.user,
+          amount: -fine,  // Negative for fine deduction
+          type: "fine",
+          raw: `Auto fine: ${missed} missed day(s)`,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+    }
+
+    // Update user totals with deposit and fine deduction
+    await gRef.update({
+      [`users.${app.user}.total`]: (userData.total || 0) + amount - fine,
+      [`users.${app.user}.lastDeposit`]: firebase.firestore.FieldValue.serverTimestamp(),
+      [`users.${app.user}.fines`]: (userData.fines || 0) + fine
+    });
+
+    app.mpesaText = "";
+    alert(` Deposited ${amount} Ksh${fine > 0 ? ` (Fine: ${fine} Ksh deducted)` : ''}`);
+    analytics.logEvent('deposit', { amount: amount, fine: fine });
+    render();
+  } catch (error) {
+    console.error("Deposit error:", error);
+    alert("Error processing deposit: " + error.message);
+  }
+}
+
+async function requestLoan() {
+  try {
+    const amount = parseInt(app.loanAmount);
+    if (!amount) return alert("Enter loan amount");
+    
+    const gRef = db.collection('groups').doc(GROUP_ID);
+    const gSnap = await gRef.get();
+    const userData = gSnap.data().users[app.user];
+    const maxLoan = calculateMaxLoan(userData.total);
+    
+    if (amount > maxLoan) return alert(`Max loan: ${maxLoan} Ksh (30% of your ${userData.total} Ksh)`);
+    if (amount > userData.total) return alert("Insufficient savings balance for loan.");
+    
+    const dailyInterest = calculateDailyInterest(amount);
+    
+    // Add loan document
+    await db.collection('groups').doc(GROUP_ID).collection('loans').add({
+      user: app.user,
+      principal: amount,
+      remaining: amount,
+      dailyInterest: dailyInterest,
+      note: app.loanNote || "",
+      status: "active",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      lastInterestDate: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // Deduct loan amount from user's total savings and add transaction
+    await db.collection('groups').doc(GROUP_ID).collection('transactions').add({
+      user: app.user,
+      amount: -amount,
+      type: "loan_disbursement",
+      raw: `Loan of ${amount} Ksh disbursed`,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await gRef.update({
+      [`users.${app.user}.total`]: userData.total - amount
+    });
+
+    app.loanAmount = "";
+    app.loanNote = "";
+    alert(` Loan approved and disbursed: ${amount} Ksh deducted from savings\n Daily interest: ${dailyInterest} Ksh (10%)`);
+    analytics.logEvent('loan_request', { amount: amount });
+    render();
+  } catch (error) {
+    console.error("Loan request error:", error);
+    alert("Error requesting loan: " + error.message);
+  }
+}
+
+async function repayLoan(loanId, remaining, dailyInterest) {
+  try {
+    const amount = parseInt(prompt(`Enter repayment amount (Remaining: ${remaining} Ksh)`));
+    if (!amount || amount <= 0) return;
+    if (amount > remaining) return alert("Amount exceeds remaining balance");
+    
+    const newRemaining = remaining - amount;
+    const loanRef = db.collection('groups').doc(GROUP_ID).collection('loans').doc(loanId);
+    
+    await loanRef.update({
+      remaining: newRemaining,
+      status: newRemaining === 0 ? "paid" : "active",
+      lastInterestDate: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // Add repayment transaction (no addition to total, as it's paying debt)
+    await db.collection('groups').doc(GROUP_ID).collection('transactions').add({
+      user: app.user,
+      amount: amount,
+      type: "repayment",
+      raw: `Loan repayment of ${amount} Ksh`,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    alert(` Paid ${amount} Ksh${newRemaining === 0 ? ' - Loan cleared!' : ''}`);
+    analytics.logEvent('loan_repayment', { amount: amount });
+    render();
+  } catch (error) {
+    console.error("Repay loan error:", error);
+    alert("Error repaying loan: " + error.message);
+  }
+}
+
+async function requestWithdrawal() {
+  try {
+    const amount = parseInt(app.withdrawAmount);
+    if (!amount) return alert("Enter withdrawal amount");
+    
+    const gRef = db.collection('groups').doc(GROUP_ID);
+    const gSnap = await gRef.get();
+    const userData = gSnap.data().users[app.user];
+    
+    if (amount > userData.total) return alert("Insufficient savings balance for withdrawal.");
+    
+    await db.collection('groups').doc(GROUP_ID).collection('withdrawals').add({
+      user: app.user,
+      amount: amount,
+      status: "pending",
+      note: app.withdrawNote || "",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    app.withdrawAmount = "";
+    app.withdrawNote = "";
+    alert(" Withdrawal requested - awaiting approval");
+    analytics.logEvent('withdrawal_request', { amount: amount });
+    render();
+  } catch (error) {
+    console.error("Withdrawal request error:", error);
+    alert("Error requesting withdrawal: " + error.message);
+  }
+}
+
+async function approveWithdrawal(withdrawalId, amount, requestingUser) {
+  try {
+    const gRef = db.collection('groups').doc(GROUP_ID);
+    const gSnap = await gRef.get();
+    const userData = gSnap.data().users[requestingUser];
+    
+    if (amount > userData.total) return alert("Insufficient savings for approval.");
+    
+    await db.collection('groups').doc(GROUP_ID).collection('withdrawals').doc(withdrawalId).update({
+      status: "approved",
+      approvedBy: app.user
+    });
+
+    // Deduct amount from requesting user's total and add transaction
+    await db.collection('groups').doc(GROUP_ID).collection('transactions').add({
+      user: requestingUser,
+      amount: -amount,
+      type: "withdrawal",
+      raw: `Withdrawal of ${amount} Ksh approved by ${app.user}`,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await gRef.update({
+      [`users.${requestingUser}.total`]: userData.total - amount
+    });
+
+    alert(" Withdrawal approved and disbursed");
+    analytics.logEvent('withdrawal_approval', { amount: amount });
+    render();
+  } catch (error) {
+    console.error("Approve withdrawal error:", error);
+    alert("Error approving withdrawal: " + error.message);
+  }
+}
+
+async function addDailyInterest(loanId, remaining, dailyInterest, lastDate) {
+  try {
+    const today = new Date();
+    const last = lastDate.toDate();
+    const days = daysBetween(last, today);
+    
+    if (days < 1) return;
+    
+    const interestOwed = days * dailyInterest;
+    const newRemaining = remaining + interestOwed;
+    
+    await db.collection('groups').doc(GROUP_ID).collection('loans').doc(loanId).update({
+      remaining: newRemaining,
+      lastInterestDate: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await db.collection('groups').doc(GROUP_ID).collection('transactions').add({
+      user: app.user,
+      amount: interestOwed,
+      type: "interest",
+      raw: `${days} day(s) interest @ ${dailyInterest} Ksh/day`,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Add interest error:", error);
+  }
+}
+
+// Auto-calculate interest on active loans
+function applyInterestToLoans() {
+  loans.forEach(loan => {
+    if (loan.status === 'active' && loan.lastInterestDate) {
+      addDailyInterest(loan.id, loan.remaining, loan.dailyInterest, loan.lastInterestDate);
+    }
+  });
+}
+
+// ============ CHART ============
+function drawChart() {
+  const canvas = document.getElementById('savingsChart');
+  if (!canvas) return;
+  
+  const tim = groupData?.users?.timothy?.total || 0;
+  const dan = groupData?.users?.daniel?.total || 0;
+  
+  if (chart) chart.destroy();
+  
+  chart = new Chart(canvas, {
+    type: 'doughnut',
+    data: {
+      labels: ['Timothy', 'Daniel'],
+      datasets: [{
+        data: [tim, dan],
+        backgroundColor: ['#667eea', '#764ba2'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+}
+
+function drawProjectionChart(projection) {
+  const canvas = document.getElementById('projectionChart');
+  if (!canvas) return;
+  
+  if (projectionChart) projectionChart.destroy();
+  
+  projectionChart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: ['Projected Savings', 'Potential Fines', 'Loan Interest', 'Net Projection'],
+      datasets: [{
+        data: [projection.savings, projection.fines, projection.interest, projection.net],
+        backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#4f46e5']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+}
+
+// ============ RENDER ============
+function render() {
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  if (!app.authenticated) {
+    root.innerHTML = `
+      <div class="card">
+        <h2 style="margin-bottom:16px"> Login</h2>
+        <div class="input-group">
+          <label class="input-label">Email</label>
+          <!-- FIX: removed render() call here to avoid re-rendering every keystroke (mobile keyboard disappearing) -->
+          <input type="email" placeholder="example@email.com" 
+            oninput="app.email=this.value;" value="${app.email}" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Password</label>
+          <!-- FIX: removed render() call here to avoid re-rendering every keystroke (mobile keyboard disappearing) -->
+          <input type="password" placeholder="********" 
+            oninput="app.password=this.value;" value="${app.password}" />
+        </div>
+        <button class="btn" style="width:100%" onclick="login()">Login</button>
+      </div>
+      
+      <div class="card">
+        <h3 style="margin-bottom:12px"> Current Stats</h3>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Timothy</div>
+            <div class="stat-value">${groupData?.users?.timothy?.total || 0}</div>
+            <div style="font-size:11px;margin-top:4px">Ksh</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Daniel</div>
+            <div class="stat-value">${groupData?.users?.daniel?.total || 0}</div>
+            <div style="font-size:11px;margin-top:4px">Ksh</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total</div>
+            <div class="stat-value">${(groupData?.users?.timothy?.total || 0) + (groupData?.users?.daniel?.total || 0)}</div>
+            <div style="font-size:11px;margin-top:4px">Ksh</div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const userData = groupData?.users?.[app.user] || { total: 0, fines: 0, lastDeposit: null };
+  const maxLoan = calculateMaxLoan(userData.total);
+  const userLoans = loans.filter(l => l.user === app.user && l.status === 'active');
+  const totalDebt = userLoans.reduce((sum, l) => sum + l.remaining, 0);
+  const parsedAmount = parseMpesa(app.mpesaText);
+  /* FIX: pass userLoans into calculateProjection to avoid reference error */
+  const projection = calculateProjection(userData, app.projectionDays, userLoans);
+  const userWithdrawals = withdrawals.filter(w => w.user === app.user);
+  const pendingWithdrawals = withdrawals.filter(w => w.status === 'pending' && w.user !== app.user);  // For approval by other user
+
+  root.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <h2> ${app.email.split('@')[0]}</h2>
+          <div style="font-size:13px;color:var(--muted)">Last deposit: ${formatDate(userData.lastDeposit)}</div>
+        </div>
+        <button class="btn danger" onclick="logout()">Logout</button>
+      </div>
+      
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">My Savings</div>
+          <div class="stat-value">${userData.total}</div>
+          <div style="font-size:11px;margin-top:4px">Ksh</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#dc2626)">
+          <div class="stat-label">Total Fines</div>
+          <div class="stat-value">${userData.fines || 0}</div>
+          <div style="font-size:11px;margin-top:4px">Ksh</div>
+        </div>
+        <div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669)">
+          <div class="stat-label">Combined</div>
+          <div class="stat-value">${(groupData?.users?.timothy?.total || 0) + (groupData?.users?.daniel?.total || 0)}</div>
+          <div style="font-size:11px;margin-top:4px">Ksh</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:12px"> Record Deposit</h3>
+        <div class="input-group">
+          <label class="input-label">Paste M-Pesa Message (must be to 0117589703)</label>
+          <textarea rows="4" placeholder="Confirmed. Ksh 150.00 sent to ... 0117589703 ..." 
+            oninput="app.mpesaText=this.value; render()">${app.mpesaText}</textarea>
+        </div>
+        <div style="margin-top:8px;font-size:12px;${parsedAmount ? 'color:var(--success)' : 'color:var(--danger)'}">
+          Parsed amount: ${parsedAmount ? parsedAmount + ' Ksh' : 'Invalid or no amount detected, or wrong phone number'}
+        </div>
+        <button class="btn success" style="width:100%; margin-top:12px" onclick="deposit()"> Record Deposit</button>
+        <div style="margin-top:8px;font-size:12px;color:var(--muted)">
+           Min ${DAILY_MIN} Ksh/day • ${DAILY_FINE} Ksh fine/missed day
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px"> Savings Breakdown</h3>
+        <div class="canvas-container">
+          <canvas id="savingsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:12px"> Request Loan</h3>
+        ${totalDebt > 0 ? `<div class="alert"> You have ${totalDebt} Ksh outstanding debt</div>` : ''}
+        <div style="background:#f0fdf4;padding:12px;border-radius:8px;margin-bottom:12px;font-size:13px">
+          <strong>Available to borrow:</strong> ${maxLoan} Ksh (30% of ${userData.total} Ksh)<br>
+          <strong>Interest:</strong> 10% per day (e.g., 100 Ksh = 10 Ksh/day)
+        </div>
+        <div class="grid-2">
+          <div class="input-group">
+            <label class="input-label">Amount (Max: ${maxLoan} Ksh)</label>
+            <input type="number" placeholder="0" value="${app.loanAmount}" 
+              oninput="app.loanAmount=this.value" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Purpose (Optional)</label>
+            <input type="text" placeholder="e.g., Emergency" value="${app.loanNote}" 
+              oninput="app.loanNote=this.value" />
+          </div>
+        </div>
+        <button class="btn warning" style="width:100%" onclick="requestLoan()"> Request Loan</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px"> Request Withdrawal</h3>
+        <div class="grid-2">
+          <div class="input-group">
+            <label class="input-label">Amount (Max: ${userData.total} Ksh)</label>
+            <input type="number" placeholder="0" value="${app.withdrawAmount}" 
+              oninput="app.withdrawAmount=this.value" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Note (Optional)</label>
+            <input type="text" placeholder="e.g., Expense" value="${app.withdrawNote}" 
+              oninput="app.withdrawNote=this.value" />
+          </div>
+        </div>
+        <button class="btn secondary" style="width:100%; background:var(--secondary)" onclick="requestWithdrawal()">Request Withdrawal</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px"> Savings Projections (${app.projectionDays} days)</h3>
+      <div class="canvas-container">
+        <canvas id="projectionChart"></canvas>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Projection Days</label>
+        <input type="number" value="${app.projectionDays}" oninput="app.projectionDays=this.value; render()" />
+      </div>
+      <div style="font-size:13px">
+        Projected Savings: ${projection.savings} Ksh<br>
+        Potential Fines: ${projection.fines} Ksh<br>
+        Loan Interest: ${projection.interest} Ksh<br>
+        Net: ${projection.net} Ksh
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px"> Active Loans</h3>
+      ${userLoans.length > 0 ? userLoans.map(loan => {
+        const paid = loan.principal - loan.remaining + loan.principal;  // Adjust for interest
+        const progress = ((loan.principal - loan.remaining) / loan.principal) * 100;
+        return `
+          <div class="loan-card">
+            <div class="loan-header">
+              <div class="loan-title">Principal: ${loan.principal} Ksh</div>
+              <div style="font-size:12px;color:var(--muted)">${formatDate(loan.createdAt)}</div>
+            </div>
+            <div class="loan-status">
+              <strong>Remaining:</strong> ${loan.remaining} Ksh • 
+              <strong>Daily Interest:</strong> ${loan.dailyInterest} Ksh
+            </div>
+            ${loan.note ? `<div style="font-size:12px;color:var(--muted);margin-top:4px"> ${loan.note}</div>` : ''}
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${progress}%"></div>
+            </div>
+            <div style="font-size:12px;margin-top:8px;color:var(--success)">${Math.round(progress)}% repaid</div>
+            <button class="btn success" style="margin-top:12px;width:100%" 
+              onclick="repayLoan('${loan.id}', ${loan.remaining}, ${loan.dailyInterest})">
+               Make Payment
+            </button>
+          </div>
+        `;
+      }).join('') : '<div class="empty-state"><div class="empty-icon"></div>No active loans</div>'}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px"> Pending Withdrawals to Approve</h3>
+      ${pendingWithdrawals.length > 0 ? pendingWithdrawals.map(w => `
+        <div class="tx-item withdrawal">
+          <div class="tx-header">
+            <div class="tx-type">Withdrawal Request</div>
+            <div class="tx-amount">${w.amount} Ksh</div>
+          </div>
+          <div class="tx-detail">${w.note || ''} • From ${w.user}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">${formatDate(w.createdAt)}</div>
+          <button class="btn success" style="margin-top:8px;width:100%" onclick="approveWithdrawal('${w.id}', ${w.amount}, '${w.user}')">Approve</button>
+        </div>
+      `).join('') : '<div class="empty-state"><div class="empty-icon"></div>No pending withdrawals</div>'}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px"> Recent Transactions</h3>
+      ${transactions.length > 0 ? transactions.map(tx => `
+        <div class="tx-item ${tx.type === 'fine' ? 'fine' : tx.type === 'interest' ? 'loan' : tx.type === 'loan_disbursement' ? 'loan' : tx.type === 'withdrawal' ? 'withdrawal' : ''}">
+          <div class="tx-header">
+            <div class="tx-type">${tx.type}</div>
+            <div class="tx-amount">${tx.amount} Ksh</div>
+          </div>
+          <div class="tx-detail">${tx.raw || ''} • ${tx.user}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">${formatDate(tx.createdAt)}</div>
+        </div>
+      `).join('') : '<div class="empty-state"><div class="empty-icon"></div>No transactions yet</div>'}
+    </div>
+  `;
+
+  setTimeout(drawChart, 100);
+  setTimeout(() => drawProjectionChart(projection), 100);
+}
+
+// ============ SERVICE WORKER ============
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open('legacy-v1').then(c => c.addAll(['/'])));
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'text/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+
+render();
+</script>
+</body>
+</html>
